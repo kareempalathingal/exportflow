@@ -334,6 +334,11 @@ report the discrepancy and ask; do not silently choose.
 -   Product design fields (optional, collapsed "Design" on the product form):
     `colours`, `stencilPlates` (whole numbers 0-50), `shape` (`SHAPES`:
     Rectangular / Shaped / Half round). Never filled by guess.
+    `designRef` (22 Nov 2026): CAD / design reference of the artwork (e.g.
+    "TNF CAD 17029"), free text; added to the suggested stencil / cutting
+    plate items and found by the product search. A different colour or
+    design is a different product (own SKU); the same MAT number with and
+    without a CAD code is a duplicate (kept once, the other inactive).
 -   WO "Checklist" tab (`?tab=checklist`, `ChecklistTab.tsx`, logic
     `src/lib/orderExtras.ts`), saved with `saveJoFields()` (one history
     entry each):

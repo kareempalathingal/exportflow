@@ -50,6 +50,7 @@ export function ProductForm() {
   const [usualSupply, setUsualSupply] = useState<'MAKE' | 'BUY' | ''>('');
   const [specifications, setSpecs] = useState('');
   const [coloursText, setColours] = useState('');
+  const [designRef, setDesignRef] = useState('');
   const [platesText, setPlates] = useState('');
   const [shape, setShape] = useState<Shape | ''>('');
   const [notes, setNotes] = useState('');
@@ -90,6 +91,7 @@ export function ProductForm() {
     setUsualSupply(item.usualSupply ?? '');
     setSpecs(item.specifications ?? '');
     setColours(item.colours ? String(item.colours) : '');
+    setDesignRef(item.designRef ?? '');
     setPlates(item.stencilPlates ? String(item.stencilPlates) : '');
     setShape(item.shape ?? '');
     setNotes(item.notes ?? '');
@@ -160,6 +162,7 @@ export function ProductForm() {
           ...(typeof coloursP === 'number' && coloursP > 0 ? { colours: coloursP } : {}),
           ...(typeof platesP === 'number' && platesP > 0 ? { stencilPlates: platesP } : {}),
           ...(shape ? { shape } : {}),
+          ...(designRef.trim() ? { designRef: designRef.trim() } : {}),
           ...(erpCode.trim() ? { erpCode: erpCode.trim() } : {}),
           ...(item?.importSource ? { importSource: item.importSource } : {}),
           ...(guessed ? { baseUnitStatus: confirmUnit ? 'USER_PROVIDED' : 'ESTIMATED' } : item?.baseUnitStatus ? { baseUnitStatus: item.baseUnitStatus } : {}),
@@ -232,8 +235,12 @@ export function ProductForm() {
         <GroupFields value={group} onChange={setGroup} existing={all.items} product />
         <TextField label="Product code (optional)" value={code} onChange={setCode} max={40} />
         <TextField label="Specifications" multiline value={specifications} onChange={setSpecs} />
-        <details className="refs" open={!!(coloursText || platesText || shape)}>
-          <summary className="small">Design (optional): colours, stencil plates, shape</summary>
+        <details className="refs" open={!!(coloursText || platesText || shape || designRef)}>
+          <summary className="small">Design (optional): CAD / design ref, colours, stencil plates, shape</summary>
+          <label>
+            CAD / design ref
+            <input value={designRef} maxLength={60} placeholder="TNF CAD 17029" onChange={(e) => setDesignRef(e.target.value)} />
+          </label>
           <div className="grid3">
             <label>
               Colours

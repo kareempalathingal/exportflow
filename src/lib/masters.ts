@@ -94,6 +94,8 @@ export interface Product extends MasterBase, ItemExtras {
   colours?: number | null;
   stencilPlates?: number | null;
   shape?: 'RECTANGULAR' | 'SHAPED' | 'HALFROUND' | null;
+  /** CAD / design reference of the artwork (22 Nov 2026), e.g. "TNF CAD 17029"; optional, never guessed. */
+  designRef?: string;
 }
 
 /** A process or treatment (weaving, bleaching, packing…), shared by many products. */

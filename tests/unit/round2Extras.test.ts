@@ -4,6 +4,7 @@ import { jobOrderData, type JobOrder } from '../../src/lib/jobOrders';
 import type { Product } from '../../src/lib/masters';
 import { orderExtrasTables } from '../../src/lib/docs/extrasDoc';
 import { awaitedItems } from '../../src/lib/followUp';
+import { itemMatchesSearch } from '../../src/lib/itemGroups';
 import { checkDue, itemState, itemsMissingAt, lastChecklist, suggestedItems, upsertItem, type OrderItem } from '../../src/lib/orderExtras';
 
 // Round 2 (17 Nov 2026): order items, customer requirements, design fields. Sample values only.
@@ -40,6 +41,12 @@ describe('order items', () => {
     ]);
     expect(suggestedItems(jo({ orderItems: s }), products, 'pr')).toEqual([]);
     expect(suggestedItems(jo(), new Map([['p1', { name: 'Plain' } as unknown as Product]]), 'pr')).toEqual([]);
+  });
+  it('the CAD / design ref goes with the suggestion and is found by the search', () => {
+    const products = new Map<string, Product>([['p1', { name: 'Mat A', stencilPlates: 2, designRef: 'CAD 101' } as unknown as Product]]);
+    expect(suggestedItems(jo(), products, 'pr').map((x) => x.item)).toEqual(['Stencil plates - 1. Mat A (CAD 101)']);
+    expect(itemMatchesSearch({ name: 'Mat A', designRef: 'CAD 101' }, 'cad 101')).toBe(true);
+    expect(itemMatchesSearch({ name: 'Mat A' }, 'cad 101')).toBe(false);
   });
 });
 

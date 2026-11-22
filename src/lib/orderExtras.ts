@@ -88,8 +88,9 @@ export function suggestedItems(jo: Pick<JobOrder, 'lines' | 'orderItems'>, produ
     const p = products.get(l.productId);
     if (!p) return;
     const add = (item: string, qty: number) => !have.has(item.toLowerCase()) && out.push({ id: newExtraId(), item, qty, unit: 'pcs', neededAt: printing });
-    if (p.stencilPlates && p.stencilPlates > 0) add(`Stencil plates - ${n + 1}. ${p.name}`, p.stencilPlates);
-    if (p.shape === 'SHAPED' || p.shape === 'HALFROUND') add(`Cutting plate - ${n + 1}. ${p.name}`, 1);
+    const ref = p.designRef?.trim() ? ` (${p.designRef.trim()})` : '';
+    if (p.stencilPlates && p.stencilPlates > 0) add(`Stencil plates - ${n + 1}. ${p.name}${ref}`, p.stencilPlates);
+    if (p.shape === 'SHAPED' || p.shape === 'HALFROUND') add(`Cutting plate - ${n + 1}. ${p.name}${ref}`, 1);
   });
   return out;
 }
