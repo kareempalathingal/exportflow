@@ -471,6 +471,25 @@ report the discrepancy and ask; do not silently choose.
     ahead / KPIs. No Firestore rules
     change.
 
+## How this plan is worked out (confirmed 12 Dec 2026, no mockup on request)
+
+-   WO page, next to the plan PDFs: "How this plan is worked out"
+    (`planMethodDoc()` in `src/lib/docs/methodDoc.ts`), PDF (and Excel via
+    the same DocButtons), simple English for superiors, about 2 pages.
+    Part 1: the planning rules in plain words with the figures in use
+    (weekly off, holidays in the order period, planning / materials /
+    purchase benchmarks from Settings, the WO's item order rule). Part 2:
+    this WO's key dates (WO date, cargo ready, order period, buffer,
+    internal deadline, production ready, spare) and the product with the
+    most steps as an example: every step with its time (quantity ÷ output
+    per day), start, finish and "why these dates" (actual, benchmark,
+    promised date, overlap, waits for a unit, after the step before).
+    Same plan as the plan PDFs (`orderPlan()` / `lineSchedule()`; drafts
+    from the product routes), so the two never differ.
+-   Known gap said in the document: a draft (or an order not tracking
+    material arrivals) has no "Materials ready" step, so its production
+    can start right after planning; the Materials row says so.
+
 ## Order items at a glance (confirmed 26 Oct 2026)
 
 -   WO page, under the deadline / delivery / buffer boxes: numbered list

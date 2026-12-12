@@ -33,6 +33,7 @@ import {
   jobOrderData,
 } from '../../lib/jobOrders';
 import { isSamplingWo, milestonesFor } from '../../lib/milestones';
+import { planMethodDoc } from '../../lib/docs/methodDoc';
 import { useOrderFlow } from './useOrderFlow';
 import { MilestonesTab } from './MilestonesTab';
 import { COLLECTIONS, productContext, suppliersOf, type Customer, type Product, type Supplier } from '../../lib/masters';
@@ -515,6 +516,20 @@ export function JobOrderPage() {
               }
             />
           ))}
+          <DocButtons
+            label="How this plan is worked out"
+            build={() =>
+              planMethodDoc({
+                jo: item,
+                md,
+                processes: processMap,
+                ctx: { md, cal, planningDays: profile?.planningDays, materialsDays: profile?.materialsDays, purchaseDays: profile?.purchaseDays, workHours: profile?.workHours, units: unitsMap(processMap) },
+                today,
+                company,
+                generatedAt: `${formatDateTime(new Date())} IST`,
+              })
+            }
+          />
           {oplan && !dirty && <SavePlanForm jo={item} oplan={oplan} />}
           {!profile?.preparedByName && <p className="muted small">Add your name and designation in Settings so they appear under “Prepared by”.</p>}
           {dirty && <p className="warn small">Unsaved changes are not in the plan — save first.</p>}
