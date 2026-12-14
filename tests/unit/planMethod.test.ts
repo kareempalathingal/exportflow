@@ -49,9 +49,24 @@ describe('plan method PDF', () => {
     const m = doc(jo([{ ...l, steps: undefined }], { status: 'DRAFT', confirmedOn: undefined, itemOrderRule: undefined }));
     expect(m.meta.find((x) => x[0] === 'Status')![1]).toMatch(/draft/);
     expect(m.tables[2]!.rows.length).toBe(3);
-    expect(m.tables[0]!.rows.find((r) => r[0] === 'Materials')![1]).toMatch(/once the order is confirmed/);
+    expect(m.tables[0]!.rows.find((r) => r[0] === 'Materials')![1]).toMatch(/proposed plan/);
+    expect(doc(jo([line(300)])).tables[0]!.rows.find((r) => r[0] === 'Materials')![1]).toMatch(/not tracked/);
     const listed = doc(jo([line(300)], { itemOrderRule: undefined }));
     expect(listed.tables[0]!.rows.find((r) => r[0] === 'Items sharing a unit')![1]).toMatch(/order of the list/);
+  });
+  it('a draft waits for the materials to buy: planning end + materials benchmark, approx. (12 Dec 2026)', () => {
+    const mdx = { ...md, rawMaterials: new Map([['yarn', { name: 'Yarn', baseUnit: 'kg', active: true }]]), boms: new Map([['a', { productId: 'a', notes: '', lines: [{ componentType: 'RAW_MATERIAL', componentId: 'yarn', qty: 1, unit: 'kg', wastagePct: 0, status: 'USER_PROVIDED', source: '' }] }]]) } as unknown as MasterData;
+    const l = line(300);
+    const draft = jo([{ ...l, steps: undefined }], { status: 'DRAFT', confirmedOn: undefined, itemOrderRule: undefined });
+    const m = planMethodDoc({ jo: draft, md: mdx, processes, ctx: { ...ctx, md: mdx, planningDays: 1, materialsDays: 5 }, today: '2026-11-02', company: 'Co', generatedAt: 'x' });
+    const ex = m.tables[2]!;
+    expect(ex.rows.map((r) => r[0])).toEqual(['Planning', 'Materials ready', 'Tufting', 'Packing']);
+    // WO date Mon 2 Nov, planning 1 working day -> 3 Nov; + 5 working days -> 9 Nov; tufting from then.
+    expect(ex.rows[1]![3]).toBe('09 Nov 2026');
+    expect(ex.rows[1]![4]).toMatch(/benchmark/);
+    expect(ex.rows[2]![2]).toBe('09 Nov 2026'); // the engine's day boundary: a step starts on the day the one before finishes
+    // Nothing to buy: no wait at all.
+    expect(doc(draft).tables[2]!.rows.map((r) => r[0])).toEqual(['Planning', 'Tufting', 'Packing']);
   });
   it('the Planning benchmark and missing lead benchmarks are said in words', () => {
     const m = doc(jo([line(300)]));

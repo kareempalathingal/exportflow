@@ -635,7 +635,7 @@ export function materialsStep(
   line: Pick<JoLine, 'productId' | 'productName'>,
   toBuy: { key: string; name: string; net: number; ordered: boolean; usedForIds: string[] }[],
   planning: PlannedStep,
-  lead?: { days: number | null; cal: WorkCalendar },
+  lead?: { days: number | null; cal: WorkCalendar; from?: string | null },
 ): PlannedStep {
   const need = toBuy.filter((r) => r.net > 1e-9 && !r.ordered && r.usedForIds.includes(line.productId));
   const base: PlannedStep = {
@@ -666,7 +666,8 @@ export function materialsStep(
     return { ...base, doneAt: planning.doneAt ? at : null, note: `Landed: ${names(dates)}` };
   }
   const missing = dates.filter((x) => !x.d?.receivedOn && !x.d?.expectedOn);
-  const from = planning.doneAt ? dayOf(planning.doneAt) : null;
+  // A draft has no confirmation yet: counted from the expected end of planning (12 Dec 2026).
+  const from = planning.doneAt ? dayOf(planning.doneAt) : (lead?.from ?? null);
   if (missing.length && lead && lead.days !== null && from) {
     // Benchmark (15 Nov 2026): materials without a date are planned N working days after confirmation.
     const benchDate = addWorkingDays(from, lead.days, lead.cal) ?? from;
@@ -826,9 +827,13 @@ export function orderPlanUncached(jo: StepOrder, today: string, ctx: PlanContext
   };
   const steps = planned.map((line) => {
     const ss = withPlanning(line.steps, jo, ctx);
-    // Only orders that track material arrivals (confirmed from 5 Nov 2026, or switched on).
-    if (!ss || !jo.materialDates || effectiveSupply(line, ctx.md.products.get(line.productId)) !== 'MAKE') return ss;
-    let mat = materialsStep(jo, line, toBuy, ss[0]!, { days: bench(ctx.materialsDays, DEFAULT_MATERIALS_DAYS), cal });
+    // Orders that track material arrivals (confirmed from 5 Nov 2026, or switched on) and drafts
+    // (12 Dec 2026: the proposed plan waits for the materials too, from the expected end of planning).
+    const draft = jo.status === 'DRAFT';
+    if (!ss || (!jo.materialDates && !draft) || effectiveSupply(line, ctx.md.products.get(line.productId)) !== 'MAKE') return ss;
+    // A draft with nothing to buy for this product does not wait (no step at all).
+    if (draft && !toBuy.some((r) => r.net > 1e-9 && !r.ordered && r.usedForIds.includes(line.productId))) return ss;
+    let mat = materialsStep(jo, line, toBuy, ss[0]!, { days: bench(ctx.materialsDays, DEFAULT_MATERIALS_DAYS), cal, from: draft ? purchaseFrom(ss[0]) : null });
     // Production already started or finished: the materials were there by then.
     const moved = ss.slice(1).flatMap((x) => [x.startedAt, x.doneAt]).filter((x): x is string => !!x).sort()[0];
     if (!mat.doneAt && moved) mat = { ...mat, doneAt: moved, readyBy: undefined, plannedDays: 0, workDays: 0, note: 'Production has started' };

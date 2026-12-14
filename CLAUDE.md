@@ -486,9 +486,16 @@ report the discrepancy and ask; do not silently choose.
     promised date, overlap, waits for a unit, after the step before).
     Same plan as the plan PDFs (`orderPlan()` / `lineSchedule()`; drafts
     from the product routes), so the two never differ.
--   Known gap said in the document: a draft (or an order not tracking
-    material arrivals) has no "Materials ready" step, so its production
-    can start right after planning; the Materials row says so.
+-   Drafts wait for materials (confirmed 14 Dec 2026, `orderPlanUncached()`
+    in `src/lib/route.ts`): a draft's MAKE line gets the "Materials ready"
+    step like a confirmed WO, counted from the expected end of planning
+    (WO date + planning benchmark, not before today) + `materialsDays`,
+    "approx." with the same open point; empty benchmark = production dates
+    "to be confirmed"; a product with nothing to buy gets no step (no wait).
+    Proposed plan, Item priority, Orders at risk and Delivery schedule move
+    with it; nothing is saved. Confirmed WOs without `materialDates`
+    (before 5 Nov 2026) stay as they are ("Track material arrivals"); the
+    method PDF's Materials row says so.
 
 ## Order items at a glance (confirmed 26 Oct 2026)
 

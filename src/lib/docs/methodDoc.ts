@@ -63,9 +63,9 @@ export function planMethodDoc(input: MethodDocInput): DocModel {
     ['Working days', `Only working days are counted. Weekly off: ${off}. Company holidays entered in the calendar are skipped too${holidays ? ` (${holidays} fall within this order)` : ''}.`],
     ['Internal deadline', 'The time from the WO date to the cargo ready date is the order period. 10% of it (rounded up, at least 1 working day) is kept as a buffer. Production must finish by the internal deadline, so a delay can still be absorbed before cargo ready.'],
     ['Planning time', planning === null ? 'The time from the WO date to the confirmed plan is counted; no target is set.' : `The plan is expected to be confirmed within ${days(planning)} of the WO date.`],
-    ['Materials', draft || !jo.materialDates
-      ? 'Material arrivals are counted once the order is confirmed and arrivals are tracked. Until then this plan assumes the materials are there when the plan is confirmed, so production may start later than shown.'
-      : `Production starts when the raw materials have landed. When no arrival date is entered yet, ${ctx.materialsDays ? `${days(ctx.materialsDays)} after confirmation is assumed and marked "approx."` : 'the dates stay "to be confirmed"'}.`],
+    ['Materials', !draft && !jo.materialDates
+      ? 'Material arrivals are not tracked on this order (confirmed before tracking began), so its plan assumes the materials were there at confirmation.'
+      : `Production starts when the raw materials have landed. When no arrival date is entered yet, ${ctx.materialsDays ? `${days(ctx.materialsDays)} after the plan is confirmed is assumed and marked "approx."` : 'the dates stay "to be confirmed"'}${draft ? ' (for this proposed plan: counted from the day the plan is expected to be confirmed)' : ''}. Products made only from stock do not wait.`],
     ['Steps of each product', 'The steps come from the product\'s route, made parts first (for example the base mat before the mat). Only the quantity still to be made is planned: stock set aside for the order is left out.'],
     ['Time of a step', 'Quantity ÷ output per working day (plus any fixed days, such as drying). The output figures are the company figures known so far; figures still to be confirmed are marked.'],
     ['Steps overlap', "A step can start once the step before has made one day's work of it, as in the company plans, and it ends no earlier than one day after the step before. Steps that need the whole quantity first (for example outside work) wait for it."],
